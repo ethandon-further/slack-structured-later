@@ -3,7 +3,7 @@ import TabBar from './components/TabBar'
 import MessageList from './components/MessageList'
 
 function App() {
-  const { tabs, messages, activeTabId, loading, error, setActiveTabId } = useLaterData()
+  const { tabs, messages, activeTabId, loading, error, setActiveTabId, createTab, renameTab, deleteTab } = useLaterData()
 
   const visibleMessages = messages.filter(m => m.tabId === activeTabId)
 
@@ -52,7 +52,7 @@ function App() {
 
         {!loading && !error && activeTabId && (
           <>
-            <TabBar tabs={tabs} activeId={activeTabId} onSelect={setActiveTabId} />
+            <TabBar tabs={tabs} activeId={activeTabId} onSelect={setActiveTabId} onCreateTab={createTab} onRenameTab={renameTab} onDeleteTab={deleteTab} />
             <div className="flex-1 overflow-y-auto px-2 py-2">
               <MessageList messages={visibleMessages} />
             </div>
