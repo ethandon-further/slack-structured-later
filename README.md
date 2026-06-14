@@ -79,7 +79,7 @@ Each tab represents a user-defined category such as:
 - “Reading List”
 - “Ideas”
 
-A default tab (“Later”) remains for unclassified saves.
+A default **”In Progress”** tab holds all saved messages that haven't been organized into a custom tab yet — matching Slack's existing “In Progress” view.
 
 ---
 
@@ -94,7 +94,7 @@ A default tab (“Later”) remains for unclassified saves.
 **New Flow:**
 - Click “Save”
 - Message is saved into:
-  - The default “Later” tab, or
+  - The default “In Progress” tab, or
   - The last-used tab, or
   - A selected tab via quick picker
 
@@ -230,7 +230,7 @@ More structured organization makes “Later” more useful at scale.
 ## Edge Cases
 
 - Messages belong to only one tab at a time to avoid duplication complexity
-- Deleting a tab moves messages back to default “Later”
+- Deleting a tab moves messages back to default “In Progress”
 - Search operates across all tabs
 - Tabs are user-level only (not shared across workspace members)
 

@@ -29,25 +29,39 @@ State lives in `/data/seed.json` and is loaded into memory on server startup. Al
 ```json
 {
   "tabs": [
-    { "id": "later", "label": "Later", "isDefault": true },
+    { "id": "in-progress", "label": "In Progress", "isDefault": true },
     { "id": "bug-fixes", "label": "Bug Fixes", "isDefault": false }
   ],
   "messages": [
     {
       "id": "msg_1",
-      "tabId": "bug-fixes",
+      "tabId": "in-progress",
       "sender": "Sarah Chen",
       "initials": "SC",
       "channel": "engineering",
       "preview": "Can you take a look at the auth bug before Friday?",
       "timestamp": "Today at 10:23 AM",
       "threadCount": 3
+    },
+    {
+      "id": "msg_2",
+      "sender": "Marcus Webb",
+      "initials": "MW",
+      "channel": "general",
+      "preview": "Reminder: all-hands is moved to Thursday at 2pm.",
+      "timestamp": "Yesterday at 4:15 PM",
+      "threadCount": 0
     }
   ]
 }
 ```
 
-Messages reference their tab via `tabId`. That is the only relationship in the data model — everything else is flat.
+`tabId` represents save status:
+- **`null` / omitted** — unsaved message, exists in the message history pool but not in Later
+- **`"in-progress"`** — saved to Later but not yet organized into a custom tab
+- **`"bug-fixes"` etc.** — saved and organized into a user-defined tab
+
+The seed contains a mix of all three states. Channels are limited to `#general` and `#engineering` to keep the demo clean.
 
 ## API
 

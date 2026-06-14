@@ -1,59 +1,152 @@
 {
   "tabs": [
-    { "id": "later", "label": "Later", "isDefault": true },
+    { "id": "in-progress", "label": "In Progress", "isDefault": true },
     { "id": "bug-fixes", "label": "Bug Fixes", "isDefault": false },
-    { "id": "hiring", "label": "Hiring", "isDefault": false }
+    { "id": "hiring", "label": "Hiring", "isDefault": false },
+    { "id": "client-work", "label": "Client Work", "isDefault": false }
   ],
   "messages": [
     {
       "id": "msg_1",
-      "tabId": "bug-fixes",
+      "tabId": "in-progress",
       "sender": "Sarah Chen",
       "initials": "SC",
       "channel": "engineering",
-      "preview": "Can you take a look at the auth bug before Friday?",
+      "preview": "Can you take a look at the auth bug before Friday? Users are getting logged out mid-session and I can't repro it locally.",
       "timestamp": "Today at 10:23 AM",
       "threadCount": 3
     },
     {
       "id": "msg_2",
-      "tabId": "later",
+      "tabId": "in-progress",
       "sender": "Marcus Webb",
       "initials": "MW",
       "channel": "general",
-      "preview": "Reminder: all-hands is moved to Thursday at 2pm.",
+      "preview": "Reminder: all-hands is moved to Thursday at 2pm. We'll be covering the reorg and the new product priorities for H2.",
       "timestamp": "Yesterday at 4:15 PM",
       "threadCount": 0
     },
     {
       "id": "msg_3",
-      "tabId": "hiring",
-      "sender": "Priya Nair",
-      "initials": "PN",
-      "channel": "recruiting",
-      "preview": "We have two strong candidates for the senior eng role — can you review their take-homes?",
-      "timestamp": "Mon at 9:40 AM",
-      "threadCount": 1
-    },
-    {
-      "id": "msg_4",
-      "tabId": "later",
+      "tabId": "in-progress",
       "sender": "Jordan Lee",
       "initials": "JL",
-      "channel": "product",
-      "preview": "Shared the updated spec for the Q3 roadmap — let me know your thoughts.",
+      "channel": "general",
+      "preview": "Shared the updated spec for the Q3 roadmap — let me know your thoughts. I added a section on the notification redesign.",
       "timestamp": "Mon at 11:02 AM",
       "threadCount": 5
     },
     {
-      "id": "msg_5",
+      "id": "msg_4",
+      "tabId": "in-progress",
+      "sender": "Lena Brooks",
+      "initials": "LB",
+      "channel": "engineering",
+      "preview": "The regression in the export flow is blocking a handful of enterprise accounts. I've filed JIRA-4821 — someone needs to own this before the weekend.",
+      "timestamp": "Yesterday at 5:48 PM",
+      "threadCount": 6
+    },
+    {
+      "id": "msg_8",
       "tabId": "bug-fixes",
+      "sender": "Chris Santos",
+      "initials": "CS",
+      "channel": "engineering",
+      "preview": "The sidebar collapses randomly on Safari 17 — only happens after a tab switch. Might be the focus trap interaction. Tagging you since you wrote that component.",
+      "timestamp": "Today at 7:42 AM",
+      "threadCount": 1
+    },
+    {
+      "id": "msg_9",
+      "tabId": "hiring",
+      "sender": "Priya Nair",
+      "initials": "PN",
+      "channel": "general",
+      "preview": "Maya passed her final round — offer goes out tomorrow pending comp approval. She's also talking to two other companies so we should move fast.",
+      "timestamp": "Yesterday at 2:30 PM",
+      "threadCount": 2
+    },
+    {
+      "id": "msg_10",
+      "tabId": "client-work",
+      "sender": "Jordan Lee",
+      "initials": "JL",
+      "channel": "general",
+      "preview": "Northstar's renewal is in 6 weeks. They've been quiet since the last QBR — I want to do a check-in call before they talk to procurement. Can someone from eng join?",
+      "timestamp": "Mon at 4:55 PM",
+      "threadCount": 8
+    },
+    {
+      "id": "msg_11",
+      "sender": "Alex Kim",
+      "initials": "AK",
+      "channel": "general",
+      "preview": "New component library is ready for dev handoff. Figma file is in the pinned links — would love a quick review before we post to the team.",
+      "timestamp": "Tue at 3:17 PM",
+      "threadCount": 0
+    },
+    {
+      "id": "msg_12",
+      "sender": "Marcus Webb",
+      "initials": "MW",
+      "channel": "general",
+      "preview": "Vendor contracts up for renewal next month: AWS, Datadog, Intercom. Finance needs a usage report from each team by the 20th.",
+      "timestamp": "Mon at 3:08 PM",
+      "threadCount": 0
+    },
+    {
+      "id": "msg_13",
+      "sender": "Lena Brooks",
+      "initials": "LB",
+      "channel": "engineering",
+      "preview": "I put together a summary of the eng team's capacity for Q3. We're at ~80% before any new initiatives. Worth a read before the planning session.",
+      "timestamp": "Tue at 8:30 AM",
+      "threadCount": 2
+    },
+    {
+      "id": "msg_14",
+      "sender": "Chris Santos",
+      "initials": "CS",
+      "channel": "engineering",
+      "preview": "Just pushed the dark mode fixes — can someone sanity check before I open the PR? Especially the sidebar hover states.",
+      "timestamp": "Today at 11:15 AM",
+      "threadCount": 0
+    },
+    {
+      "id": "msg_15",
+      "sender": "Dana Park",
+      "initials": "DP",
+      "channel": "general",
+      "preview": "Got feedback from ACME's CTO on last week's demo: loved the dashboard, wants the CSV export to be async. Flagging for the eng team.",
+      "timestamp": "Mon at 1:44 PM",
+      "threadCount": 3
+    },
+    {
+      "id": "msg_16",
       "sender": "Tomas Rivera",
       "initials": "TR",
-      "channel": "alerts",
-      "preview": "Seeing elevated 500s on the payments endpoint — might be related to the deploy.",
-      "timestamp": "Today at 8:55 AM",
-      "threadCount": 7
+      "channel": "engineering",
+      "preview": "Heads up — I'm going to roll back the caching layer change from last week. It's causing stale reads in prod and the fix isn't straightforward.",
+      "timestamp": "Today at 6:30 AM",
+      "threadCount": 4
+    },
+    {
+      "id": "msg_17",
+      "sender": "Jordan Lee",
+      "initials": "JL",
+      "channel": "general",
+      "preview": "Quick reminder that the feature freeze for the August release is next Friday. Anything not merged by EOD Thursday won't make it.",
+      "timestamp": "Yesterday at 10:00 AM",
+      "threadCount": 0
+    },
+    {
+      "id": "msg_18",
+      "sender": "Sarah Chen",
+      "initials": "SC",
+      "channel": "general",
+      "preview": "Happy to do another round of phone screens — just send me the calendar link. Let's prioritize the infra candidates this sprint.",
+      "timestamp": "Tue at 10:05 AM",
+      "threadCount": 0
     }
   ]
 }
