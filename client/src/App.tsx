@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { apiUrl } from './lib/api'
 
 type Tab = { id: string; label: string; isDefault: boolean }
 type Message = {
@@ -20,8 +21,8 @@ function App() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/tabs').then(r => r.json()),
-      fetch('/api/messages').then(r => r.json()),
+      fetch(apiUrl('/api/tabs')).then(r => r.json()),
+      fetch(apiUrl('/api/messages')).then(r => r.json()),
     ])
       .then(([tabsData, messagesData]) => {
         setTabs(tabsData)
