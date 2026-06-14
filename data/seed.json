@@ -5,6 +5,10 @@
     { "id": "hiring", "label": "Hiring", "isDefault": false },
     { "id": "client-work", "label": "Client Work", "isDefault": false }
   ],
+  "groups": [
+    { "id": "grp_auth", "tabId": "bug-fixes", "label": "Authentication", "order": 1 },
+    { "id": "grp_perf", "tabId": "bug-fixes", "label": "Performance", "order": 3 }
+  ],
   "messages": [
     {
       "id": "msg_1",
@@ -47,14 +51,76 @@
       "threadCount": 6
     },
     {
+      "id": "msg_19",
+      "tabId": "bug-fixes",
+      "groupId": null,
+      "order": 0,
+      "sender": "Tomas Rivera",
+      "initials": "TR",
+      "channel": "engineering",
+      "preview": "Triage list for this week is below — I'll keep the top of this tab as the running summary so we don't lose track of what's unassigned.",
+      "timestamp": "Today at 9:05 AM",
+      "threadCount": 2
+    },
+    {
+      "id": "msg_20",
+      "tabId": "bug-fixes",
+      "groupId": "grp_auth",
+      "order": 0,
+      "sender": "Sarah Chen",
+      "initials": "SC",
+      "channel": "engineering",
+      "preview": "Sessions are dropping after ~15 minutes on the new token refresh path. Looks like the refresh call races with the first authed request.",
+      "timestamp": "Today at 8:12 AM",
+      "threadCount": 4
+    },
+    {
+      "id": "msg_21",
+      "tabId": "bug-fixes",
+      "groupId": "grp_auth",
+      "order": 1,
+      "sender": "Dana Park",
+      "initials": "DP",
+      "channel": "general",
+      "preview": "SSO login loops back to the sign-in screen for two enterprise tenants. They're both on the older SAML config — might be related to the redirect URL change.",
+      "timestamp": "Yesterday at 3:20 PM",
+      "threadCount": 5
+    },
+    {
       "id": "msg_8",
       "tabId": "bug-fixes",
+      "groupId": null,
+      "order": 2,
       "sender": "Chris Santos",
       "initials": "CS",
       "channel": "engineering",
       "preview": "The sidebar collapses randomly on Safari 17 — only happens after a tab switch. Might be the focus trap interaction. Tagging you since you wrote that component.",
       "timestamp": "Today at 7:42 AM",
       "threadCount": 1
+    },
+    {
+      "id": "msg_22",
+      "tabId": "bug-fixes",
+      "groupId": "grp_perf",
+      "order": 0,
+      "sender": "Tomas Rivera",
+      "initials": "TR",
+      "channel": "engineering",
+      "preview": "Dashboard initial load is up to 4.2s on cold cache. The waterfall shows we're blocking on three serial API calls that could be parallelized.",
+      "timestamp": "Today at 6:30 AM",
+      "threadCount": 4
+    },
+    {
+      "id": "msg_23",
+      "tabId": "bug-fixes",
+      "groupId": "grp_perf",
+      "order": 1,
+      "sender": "Lena Brooks",
+      "initials": "LB",
+      "channel": "engineering",
+      "preview": "Memory keeps climbing on the long-lived channel view — looks like we're not tearing down the message subscription on unmount.",
+      "timestamp": "Yesterday at 1:10 PM",
+      "threadCount": 3
     },
     {
       "id": "msg_9",
