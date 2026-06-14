@@ -75,6 +75,18 @@ function App() {
     })
   }
 
+  // Drop stale collapse state so a future group reusing this slug id doesn't
+  // inherit it.
+  function handleDeleteGroup(id: string) {
+    setCollapsedIds(prev => {
+      if (!prev.has(id)) return prev
+      const next = new Set(prev)
+      next.delete(id)
+      return next
+    })
+    deleteGroup(id)
+  }
+
   // Tab drops win when the pointer is over them; otherwise route within the
   // nested lists, retargeting group containers to their closest member.
   const collisionDetection: CollisionDetection = useCallback(args => {
@@ -317,7 +329,7 @@ function App() {
                 onMoveToGroup={moveToGroup}
                 onRemove={removeMessage}
                 onRenameGroup={renameGroup}
-                onDeleteGroup={deleteGroup}
+                onDeleteGroup={handleDeleteGroup}
                 onCreateGroup={label => createGroup(activeTabId, label)}
               />
             </div>

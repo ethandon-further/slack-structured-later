@@ -13,19 +13,30 @@ data.groups = data.groups ?? []
 
 // Assign an initial display order, scoped to each item's container — the tab
 // root, or a group. Top-level messages and groups share the root scale so they
-// interleave. Explicit `order` values from the seed are respected; only items
-// missing one are appended in seed array order. Survives reorders until restart.
+// interleave. Explicit `order` values from the seed are respected; items
+// missing one are appended after the highest explicit order in their container,
+// so the two can never collide. Survives reorders until restart.
+const messageContainer = m => `${m.tabId ?? 'null'}:${m.groupId ?? 'root'}`
+const groupContainer = g => `${g.tabId}:root`
+
+// Pass 1: seed each container's counter past any explicit order.
 const orderCounters = {}
+const seedCounter = (key, order) => {
+  if (order !== undefined) orderCounters[key] = Math.max(orderCounters[key] ?? 0, order + 1)
+}
+for (const message of data.messages) seedCounter(messageContainer(message), message.order)
+for (const group of data.groups) seedCounter(groupContainer(group), group.order)
+
+// Pass 2: append the items that lack an explicit order.
 const nextOrder = key => {
   orderCounters[key] = orderCounters[key] ?? 0
   return orderCounters[key]++
 }
 for (const message of data.messages) {
-  const container = `${message.tabId ?? 'null'}:${message.groupId ?? 'root'}`
-  if (message.order === undefined) message.order = nextOrder(container)
+  if (message.order === undefined) message.order = nextOrder(messageContainer(message))
 }
 for (const group of data.groups) {
-  if (group.order === undefined) group.order = nextOrder(`${group.tabId}:root`)
+  if (group.order === undefined) group.order = nextOrder(groupContainer(group))
 }
 
 const app = express()

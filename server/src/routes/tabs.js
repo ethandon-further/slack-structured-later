@@ -48,9 +48,15 @@ export default function tabsRouter(data) {
 
     const defaultTab = data.tabs.find(t => t.isDefault)
     data.messages.forEach(m => {
-      if (m.tabId === tab.id) m.tabId = defaultTab.id
+      // Reassign to the default tab; drop any group membership, since the
+      // tab's groups go away with it.
+      if (m.tabId === tab.id) {
+        m.tabId = defaultTab.id
+        m.groupId = null
+      }
     })
 
+    data.groups = (data.groups ?? []).filter(g => g.tabId !== tab.id)
     data.tabs = data.tabs.filter(t => t.id !== tab.id)
     res.sendStatus(204)
   })

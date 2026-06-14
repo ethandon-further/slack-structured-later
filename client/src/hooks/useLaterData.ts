@@ -132,12 +132,17 @@ export function useLaterData() {
   }
 
   async function deleteGroup(id: string) {
-    setState(s => ({
-      ...s,
-      groups: s.groups.filter(g => g.id !== id),
-      // Members fall back to the tab root (ungrouped).
-      messages: s.messages.map(m => (m.groupId === id ? { ...m, groupId: null } : m)),
-    }))
+    setState(s => {
+      const tabId = s.groups.find(g => g.id === id)?.tabId ?? null
+      // Members fall back to the tab root, appended after the current items —
+      // matching the server, so the optimistic order doesn't drift.
+      let order = nextOrder(s.messages, s.groups, tabId, null)
+      return {
+        ...s,
+        groups: s.groups.filter(g => g.id !== id),
+        messages: s.messages.map(m => (m.groupId === id ? { ...m, groupId: null, order: order++ } : m)),
+      }
+    })
     await fetch(apiUrl(`/api/groups/${id}`), { method: 'DELETE' })
   }
 
