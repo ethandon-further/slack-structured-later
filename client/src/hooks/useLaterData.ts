@@ -65,6 +65,26 @@ export function useLaterData() {
     }))
   }
 
+  async function removeMessage(messageId: string) {
+    setState(s => ({
+      ...s,
+      messages: s.messages.map(m => m.id === messageId ? { ...m, tabId: null } : m),
+    }))
+    await fetch(apiUrl(`/api/messages/${messageId}`), { method: 'DELETE' })
+  }
+
+  async function moveMessage(messageId: string, tabId: string) {
+    setState(s => ({
+      ...s,
+      messages: s.messages.map(m => m.id === messageId ? { ...m, tabId } : m),
+    }))
+    await fetch(apiUrl(`/api/messages/${messageId}`), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tabId }),
+    })
+  }
+
   async function deleteTab(id: string) {
     await fetch(apiUrl(`/api/tabs/${id}`), { method: 'DELETE' })
     setState(s => {
@@ -79,5 +99,5 @@ export function useLaterData() {
     })
   }
 
-  return { ...state, setActiveTabId, createTab, renameTab, deleteTab }
+  return { ...state, setActiveTabId, createTab, renameTab, deleteTab, moveMessage, removeMessage }
 }

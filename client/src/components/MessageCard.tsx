@@ -1,18 +1,68 @@
-import type { Message } from '../types'
+import { useState } from 'react'
+import type { Message, Tab } from '../types'
 
-type Props = { message: Message }
+type Props = {
+  message: Message
+  tabs: Tab[]
+  onMove: (messageId: string, tabId: string) => void
+  onRemove: (messageId: string) => void
+}
 
-export default function MessageCard({ message }: Props) {
+export default function MessageCard({ message, tabs, onMove, onRemove }: Props) {
+  const [showMenu, setShowMenu] = useState(false)
+
+  const moveTargets = tabs.filter(t => t.id !== message.tabId)
+
   return (
-    <div className="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 rounded-lg cursor-pointer group relative">
+    <div className="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 rounded-lg cursor-pointer group">
       <div className="flex-shrink-0 w-9 h-9 rounded bg-[#4a154b] text-white text-xs font-bold flex items-center justify-center">
         {message.initials}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="flex items-baseline gap-2">
+        <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-[#1d1c1d]">{message.sender}</span>
           <span className="text-xs text-[#616061]">#{message.channel}</span>
-          <span className="text-xs text-[#616061] ml-auto">{message.timestamp}</span>
+          <div className="ml-auto flex items-center gap-1.5">
+            <span className="text-xs text-[#616061]">{message.timestamp}</span>
+            <div className="relative">
+              <button
+                className={`${showMenu ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} p-1 rounded hover:bg-gray-200 text-[#616061] hover:text-[#1d1c1d]`}
+                title="More actions"
+                onClick={e => { e.stopPropagation(); setShowMenu(s => !s) }}
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <circle cx="2" cy="8" r="1.5"/>
+                  <circle cx="8" cy="8" r="1.5"/>
+                  <circle cx="14" cy="8" r="1.5"/>
+                </svg>
+              </button>
+
+              {showMenu && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setShowMenu(false)} />
+                  <div className="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded shadow-md min-w-[180px] z-20 py-1">
+                    <p className="px-3 py-1.5 text-xs font-semibold text-[#616061] uppercase tracking-wide">Move to</p>
+                    {moveTargets.map(tab => (
+                      <button
+                        key={tab.id}
+                        className="w-full text-left px-3 py-1.5 text-sm text-[#1d1c1d] hover:bg-gray-100"
+                        onClick={e => { e.stopPropagation(); onMove(message.id, tab.id); setShowMenu(false) }}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                    <div className="my-1 border-t border-gray-100" />
+                    <button
+                      className="w-full text-left px-3 py-1.5 text-sm text-red-600 hover:bg-gray-100"
+                      onClick={e => { e.stopPropagation(); onRemove(message.id); setShowMenu(false) }}
+                    >
+                      Remove from Later
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         </div>
         <p className="text-sm text-[#1d1c1d] mt-0.5 line-clamp-2">{message.preview}</p>
         {message.threadCount > 0 && (
@@ -23,26 +73,6 @@ export default function MessageCard({ message }: Props) {
             {message.threadCount} {message.threadCount === 1 ? 'reply' : 'replies'}
           </span>
         )}
-      </div>
-      <div className="absolute top-2 right-2 hidden group-hover:flex items-center gap-1 bg-white border border-gray-200 rounded shadow-sm">
-        <button
-          className="p-1.5 hover:bg-gray-100 rounded text-[#616061] hover:text-[#1d1c1d]"
-          title="Move to tab"
-          onClick={e => { e.stopPropagation(); console.log('move', message.id) }}
-        >
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M8 1v10M4 7l4 4 4-4M2 14h12" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </button>
-        <button
-          className="p-1.5 hover:bg-gray-100 rounded text-[#616061] hover:text-[#1d1c1d]"
-          title="Remove from Later"
-          onClick={e => { e.stopPropagation(); console.log('remove', message.id) }}
-        >
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
-          </svg>
-        </button>
       </div>
     </div>
   )
