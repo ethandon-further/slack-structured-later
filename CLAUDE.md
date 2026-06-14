@@ -110,7 +110,7 @@ Render's free tier spins down after inactivity — first load after idle can tak
 12. Deployment
 13. Slack Visual Design
 14. Empty States
-15. Channel Grouping
+15. Custom Grouping
 16. Transitions
 
 ## Non-Goals

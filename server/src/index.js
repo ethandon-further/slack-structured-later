@@ -9,6 +9,15 @@ import messagesRouter from './routes/messages.js'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const data = JSON.parse(readFileSync(join(__dirname, '../../data/seed.json'), 'utf8'))
 
+// Assign an initial per-tab display order based on seed array order, so
+// ordering survives reorder operations and reloads (until the demo restarts).
+const orderCounters = {}
+for (const message of data.messages) {
+  const key = message.tabId ?? 'null'
+  orderCounters[key] = (orderCounters[key] ?? 0)
+  message.order = orderCounters[key]++
+}
+
 const app = express()
 const PORT = process.env.PORT || 3001
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173'

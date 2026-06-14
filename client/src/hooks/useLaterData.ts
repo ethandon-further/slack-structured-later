@@ -74,14 +74,38 @@ export function useLaterData() {
   }
 
   async function moveMessage(messageId: string, tabId: string) {
-    setState(s => ({
-      ...s,
-      messages: s.messages.map(m => m.id === messageId ? { ...m, tabId } : m),
-    }))
+    setState(s => {
+      const maxOrder = s.messages
+        .filter(m => m.id !== messageId && (m.tabId ?? null) === tabId)
+        .reduce((max, m) => Math.max(max, m.order ?? 0), -1)
+      return {
+        ...s,
+        messages: s.messages.map(m =>
+          m.id === messageId ? { ...m, tabId, order: maxOrder + 1 } : m
+        ),
+      }
+    })
     await fetch(apiUrl(`/api/messages/${messageId}`), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tabId }),
+    })
+  }
+
+  async function reorderMessages(tabId: string, orderedIds: string[]) {
+    const orderById = new Map(orderedIds.map((id, index) => [id, index]))
+    setState(s => ({
+      ...s,
+      messages: s.messages.map(m =>
+        m.tabId === tabId && orderById.has(m.id)
+          ? { ...m, order: orderById.get(m.id)! }
+          : m
+      ),
+    }))
+    await fetch(apiUrl('/api/messages/reorder'), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderedIds }),
     })
   }
 
@@ -99,5 +123,5 @@ export function useLaterData() {
     })
   }
 
-  return { ...state, setActiveTabId, createTab, renameTab, deleteTab, moveMessage, removeMessage }
+  return { ...state, setActiveTabId, createTab, renameTab, deleteTab, moveMessage, reorderMessages, removeMessage }
 }

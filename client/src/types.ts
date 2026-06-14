@@ -7,6 +7,7 @@ export type Tab = {
 export type Message = {
   id: string
   tabId?: string | null
+  order?: number
   sender: string
   initials: string
   channel: string

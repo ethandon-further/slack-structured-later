@@ -1,3 +1,4 @@
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import MessageCard from './MessageCard'
 import type { Message, Tab } from '../types'
 
@@ -18,10 +19,12 @@ export default function MessageList({ messages, tabs, onMove, onRemove }: Props)
   }
 
   return (
-    <div className="divide-y divide-gray-100">
-      {messages.map(message => (
-        <MessageCard key={message.id} message={message} tabs={tabs} onMove={onMove} onRemove={onRemove} />
-      ))}
-    </div>
+    <SortableContext items={messages.map(m => m.id)} strategy={verticalListSortingStrategy}>
+      <div className="divide-y divide-gray-100">
+        {messages.map(message => (
+          <MessageCard key={message.id} message={message} tabs={tabs} onMove={onMove} onRemove={onRemove} />
+        ))}
+      </div>
+    </SortableContext>
   )
 }

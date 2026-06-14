@@ -1,5 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import { useDroppable } from '@dnd-kit/core'
 import type { Tab } from '../types'
+
+function DroppableTab({ id, isActive, children }: { id: string; isActive: boolean; children: React.ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id: `tab:${id}` })
+  return (
+    <div
+      ref={setNodeRef}
+      className={`group relative flex items-center transition-colors rounded-t ${
+        isActive ? '-mb-px border-b-2 border-[#4a154b]' : ''
+      } ${isOver ? 'bg-[#4a154b]/10 ring-2 ring-inset ring-[#4a154b]' : ''}`}
+    >
+      {children}
+    </div>
+  )
+}
 
 type Props = {
   tabs: Tab[]
@@ -60,12 +75,7 @@ export default function TabBar({ tabs, activeId, onSelect, onCreateTab, onRename
   return (
     <div className="flex items-end gap-1 px-4 border-b border-gray-200">
       {tabs.map(tab => (
-        <div
-          key={tab.id}
-          className={`group relative flex items-center transition-colors ${
-            tab.id === activeId ? '-mb-px border-b-2 border-[#4a154b]' : ''
-          }`}
-        >
+        <DroppableTab key={tab.id} id={tab.id} isActive={tab.id === activeId}>
           {editingId === tab.id ? (
             <input
               ref={editRef}
@@ -101,7 +111,7 @@ export default function TabBar({ tabs, activeId, onSelect, onCreateTab, onRename
               ×
             </button>
           )}
-        </div>
+        </DroppableTab>
       ))}
 
       {creating ? (
