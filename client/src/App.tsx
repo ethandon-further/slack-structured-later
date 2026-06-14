@@ -26,6 +26,7 @@ import MessageList from './components/MessageList'
 import MessageCardPreview from './components/MessageCardPreview'
 import GroupPreview from './components/GroupPreview'
 import ChannelView from './components/ChannelView'
+import About from './components/About'
 
 function App() {
   const {
@@ -35,7 +36,7 @@ function App() {
     moveMessage, moveToGroup, reorder, removeMessage,
   } = useLaterData()
 
-  const [view, setView] = useState<'later' | 'home'>('later')
+  const [view, setView] = useState<'later' | 'home' | 'about'>('about')
   const [activeChannel, setActiveChannel] = useState('general')
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dragTree, setDragTree] = useState<Tree | null>(null)
@@ -241,6 +242,20 @@ function App() {
             <span className="text-[10px] font-bold">Later</span>
           </button>
         </div>
+
+        {/* About — pinned to the bottom of the rail */}
+        <button
+          onClick={() => setView('about')}
+          className={`mt-auto flex flex-col items-center gap-1 ${view === 'about' ? 'text-white' : 'text-[#cfc3d0] hover:text-white'}`}
+          title="About this design"
+        >
+          <span className={`w-9 h-9 rounded-lg flex items-center justify-center ${view === 'about' ? 'bg-white/20' : 'bg-[#522653]/40'}`}>
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM8 4.25a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM7.25 7.25h1.5v4.25h-1.5V7.25z"/>
+            </svg>
+          </span>
+          <span className="text-[10px] font-bold">About</span>
+        </button>
       </nav>
 
       {/* Channel sidebar — only shown on the Home/chat surface, like Slack */}
@@ -284,17 +299,19 @@ function App() {
 
       {/* Main panel */}
       <main className="flex-1 flex flex-col overflow-hidden">
-        {loading && (
+        {view !== 'about' && loading && (
           <div className="flex-1 flex items-center justify-center text-[#616061] text-sm">
             Loading…
           </div>
         )}
 
-        {error && (
+        {view !== 'about' && error && (
           <div className="flex-1 flex items-center justify-center text-red-600 text-sm">
             Could not connect to server
           </div>
         )}
+
+        {view === 'about' && <About />}
 
         {!loading && !error && view === 'home' && (
           <ChannelView channel={activeChannel} messages={channelMessages} />
