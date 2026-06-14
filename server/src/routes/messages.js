@@ -22,5 +22,28 @@ export default function messagesRouter(data) {
     res.json(messages)
   })
 
+  router.patch('/:id', (req, res) => {
+    const message = data.messages.find(m => m.id === req.params.id)
+    if (!message) return res.status(404).json({ error: 'Message not found' })
+
+    const { tabId } = req.body
+    if (tabId !== undefined) {
+      if (tabId !== null && !data.tabs.some(t => t.id === tabId)) {
+        return res.status(400).json({ error: 'Tab not found' })
+      }
+      message.tabId = tabId
+    }
+
+    res.json(message)
+  })
+
+  router.delete('/:id', (req, res) => {
+    const message = data.messages.find(m => m.id === req.params.id)
+    if (!message) return res.status(404).json({ error: 'Message not found' })
+
+    message.tabId = null
+    res.sendStatus(204)
+  })
+
   return router
 }
