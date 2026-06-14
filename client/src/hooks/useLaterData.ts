@@ -43,5 +43,41 @@ export function useLaterData() {
     setState(s => ({ ...s, activeTabId }))
   }
 
-  return { ...state, setActiveTabId }
+  async function createTab(label: string) {
+    const res = await fetch(apiUrl('/api/tabs'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label }),
+    })
+    const newTab: Tab = await res.json()
+    setState(s => ({ ...s, tabs: [...s.tabs, newTab], activeTabId: newTab.id }))
+  }
+
+  async function renameTab(id: string, label: string) {
+    await fetch(apiUrl(`/api/tabs/${id}`), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label }),
+    })
+    setState(s => ({
+      ...s,
+      tabs: s.tabs.map(t => (t.id === id ? { ...t, label } : t)),
+    }))
+  }
+
+  async function deleteTab(id: string) {
+    await fetch(apiUrl(`/api/tabs/${id}`), { method: 'DELETE' })
+    setState(s => {
+      const defaultTab = s.tabs.find(t => t.isDefault) ?? s.tabs[0]
+      const nextActiveId = s.activeTabId === id ? (defaultTab?.id ?? null) : s.activeTabId
+      return {
+        ...s,
+        tabs: s.tabs.filter(t => t.id !== id),
+        activeTabId: nextActiveId,
+        messages: s.messages.map(m => m.tabId === id ? { ...m, tabId: defaultTab?.id ?? null } : m),
+      }
+    })
+  }
+
+  return { ...state, setActiveTabId, createTab, renameTab, deleteTab }
 }
