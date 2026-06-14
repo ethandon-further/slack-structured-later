@@ -12,7 +12,8 @@ type State = {
 }
 
 // Next order for an item landing in a container: a group, or — when groupId is
-// null — the tab root, whose scale is shared with groups.
+// null — the tab root, whose scale is shared with groups. Mirrors the server's
+// maxOrder (server/src/lib/order.js); keep the two in sync.
 function nextOrder(messages: Message[], groups: Group[], tabId: string | null, groupId: string | null, excludeId?: string) {
   let max = -1
   if (groupId !== null) {

@@ -1,8 +1,5 @@
 import { Router } from 'express'
-
-function slugify(label) {
-  return label.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-}
+import { slugify } from '../lib/slugify.js'
 
 export default function tabsRouter(data) {
   const router = Router()

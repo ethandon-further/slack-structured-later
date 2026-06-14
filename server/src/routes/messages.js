@@ -1,25 +1,5 @@
 import { Router } from 'express'
-
-// Highest order within a message's container: its group, or — for top-level
-// messages — the tab root, which it shares with groups.
-function containerMaxOrder(data, tabId, groupId, excludeId) {
-  let max = -1
-  if (groupId !== null) {
-    for (const m of data.messages) {
-      if (m.id !== excludeId && m.groupId === groupId) max = Math.max(max, m.order ?? 0)
-    }
-    return max
-  }
-  for (const m of data.messages) {
-    if (m.id !== excludeId && (m.tabId ?? null) === tabId && (m.groupId ?? null) === null) {
-      max = Math.max(max, m.order ?? 0)
-    }
-  }
-  for (const g of data.groups) {
-    if (g.tabId === tabId) max = Math.max(max, g.order ?? 0)
-  }
-  return max
-}
+import { maxOrder } from '../lib/order.js'
 
 export default function messagesRouter(data) {
   const router = Router()
@@ -86,7 +66,7 @@ export default function messagesRouter(data) {
       message.tabId = newTabId
       message.groupId = newGroupId
       // Land the moved message at the bottom of its destination container.
-      message.order = containerMaxOrder(data, newTabId, newGroupId, message.id) + 1
+      message.order = maxOrder(data, newTabId, newGroupId, { excludeMessageId: message.id }) + 1
     }
 
     res.json(message)

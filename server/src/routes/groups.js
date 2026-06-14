@@ -1,23 +1,6 @@
 import { Router } from 'express'
-
-function slugify(label) {
-  return label.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-}
-
-// Highest order in a tab's root sequence — spans both top-level messages and
-// groups, since they share one ordering scale. -1 when the root is empty.
-function rootMaxOrder(data, tabId, excludeGroupId) {
-  let max = -1
-  for (const m of data.messages) {
-    if ((m.tabId ?? null) === tabId && (m.groupId ?? null) === null) {
-      max = Math.max(max, m.order ?? 0)
-    }
-  }
-  for (const g of data.groups) {
-    if (g.tabId === tabId && g.id !== excludeGroupId) max = Math.max(max, g.order ?? 0)
-  }
-  return max
-}
+import { slugify } from '../lib/slugify.js'
+import { maxOrder } from '../lib/order.js'
 
 export default function groupsRouter(data) {
   const router = Router()
@@ -39,7 +22,7 @@ export default function groupsRouter(data) {
     let suffix = 2
     while (data.groups.some(g => g.id === id)) id = `${base}-${suffix++}`
 
-    const group = { id, tabId, label: label.trim(), order: rootMaxOrder(data, tabId) + 1 }
+    const group = { id, tabId, label: label.trim(), order: maxOrder(data, tabId) + 1 }
     data.groups.push(group)
     res.status(201).json(group)
   })
@@ -59,7 +42,7 @@ export default function groupsRouter(data) {
       data.messages.forEach(m => {
         if (m.groupId === group.id) m.tabId = tabId
       })
-      group.order = rootMaxOrder(data, tabId, group.id) + 1
+      group.order = maxOrder(data, tabId, null, { excludeGroupId: group.id }) + 1
       group.tabId = tabId
     }
     res.json(group)
@@ -70,7 +53,7 @@ export default function groupsRouter(data) {
     if (!group) return res.status(404).json({ error: 'Group not found' })
 
     // Ungroup members back into the tab root, appended after the current items.
-    let order = rootMaxOrder(data, group.tabId, group.id)
+    let order = maxOrder(data, group.tabId, null, { excludeGroupId: group.id })
     data.messages.forEach(m => {
       if (m.groupId === group.id) {
         m.groupId = null

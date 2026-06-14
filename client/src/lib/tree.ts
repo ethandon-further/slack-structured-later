@@ -72,12 +72,6 @@ export function rootIndexForOver(tree: Tree, overId: string): number {
   return -1
 }
 
-// The ordered {kind,id} list for one container — used to persist order.
-export function containerItems(tree: Tree, containerId: string): RootItem[] {
-  if (containerId === ROOT) return tree.root
-  return (tree.members[containerId] ?? []).map(id => ({ kind: 'message' as const, id }))
-}
-
 // Move a message from one container to another (immutably), inserting at the
 // position of `overId` when it points at an item, otherwise appending.
 export function moveMessageBetween(tree: Tree, messageId: string, from: string, to: string, overId: string): Tree {
