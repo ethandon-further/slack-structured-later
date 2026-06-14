@@ -318,6 +318,7 @@ function App() {
             <TabBar tabs={tabs} activeId={activeTabId} onSelect={setActiveTabId} onCreateTab={createTab} onRenameTab={renameTab} onDeleteTab={deleteTab} />
             <div className="flex-1 overflow-y-auto px-2 py-2">
               <MessageList
+                key={activeTabId}
                 tree={displayTree}
                 messagesById={messagesById}
                 tabs={tabs}

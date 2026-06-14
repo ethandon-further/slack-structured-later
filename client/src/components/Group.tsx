@@ -129,32 +129,34 @@ export default function Group({
         )}
       </div>
 
-      {!collapsed && (
-        <div
-          ref={setDropRef}
-          className={`ml-3 pl-2 border-l-2 ${isOver ? 'border-[#4a154b] bg-[#4a154b]/[0.03]' : 'border-[#e8e3ec]'} rounded-bl-md transition-colors`}
-        >
-          <SortableContext items={members.map(m => m.id)} strategy={verticalListSortingStrategy}>
-            {members.length > 0 ? (
-              <div className="divide-y divide-gray-100">
-                {members.map(message => (
-                  <MessageCard
-                    key={message.id}
-                    message={message}
-                    tabs={tabs}
-                    groups={groups}
-                    onMove={onMove}
-                    onMoveToGroup={onMoveToGroup}
-                    onRemove={onRemove}
-                  />
-                ))}
-              </div>
-            ) : (
-              <p className="px-4 py-3 text-xs text-[#868686] italic">Drag messages here, or use a message’s menu to add them.</p>
-            )}
-          </SortableContext>
+      <div className={`grid transition-[grid-template-rows] duration-200 ease-out ${collapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'}`}>
+        <div className="overflow-hidden">
+          <div
+            ref={setDropRef}
+            className={`ml-3 pl-2 border-l-2 ${isOver ? 'border-[#4a154b] bg-[#4a154b]/[0.03]' : 'border-[#e8e3ec]'} rounded-bl-md transition-colors`}
+          >
+            <SortableContext items={members.map(m => m.id)} strategy={verticalListSortingStrategy}>
+              {members.length > 0 ? (
+                <div className="divide-y divide-gray-100">
+                  {members.map(message => (
+                    <MessageCard
+                      key={message.id}
+                      message={message}
+                      tabs={tabs}
+                      groups={groups}
+                      onMove={onMove}
+                      onMoveToGroup={onMoveToGroup}
+                      onRemove={onRemove}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="px-4 py-3 text-xs text-[#868686] italic">Drag messages here, or use a message’s menu to add them.</p>
+              )}
+            </SortableContext>
+          </div>
         </div>
-      )}
+      </div>
     </div>
   )
 }
