@@ -1,9 +1,14 @@
 import MessageCard from './MessageCard'
-import type { Message } from '../types'
+import type { Message, Tab } from '../types'
 
-type Props = { messages: Message[] }
+type Props = {
+  messages: Message[]
+  tabs: Tab[]
+  onMove: (messageId: string, tabId: string) => void
+  onRemove: (messageId: string) => void
+}
 
-export default function MessageList({ messages }: Props) {
+export default function MessageList({ messages, tabs, onMove, onRemove }: Props) {
   if (messages.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -15,7 +20,7 @@ export default function MessageList({ messages }: Props) {
   return (
     <div className="divide-y divide-gray-100">
       {messages.map(message => (
-        <MessageCard key={message.id} message={message} />
+        <MessageCard key={message.id} message={message} tabs={tabs} onMove={onMove} onRemove={onRemove} />
       ))}
     </div>
   )
