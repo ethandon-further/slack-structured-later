@@ -45,7 +45,7 @@ export default function MessageList({
   const isEmpty = tree.root.length === 0
 
   return (
-    <div ref={setNodeRef} className="min-h-full">
+    <div ref={setNodeRef} className="min-h-full motion-safe:animate-fade-in">
       {isEmpty ? (
         <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
           <div className="w-14 h-14 rounded-full bg-[#f8f8f8] border border-gray-200 flex items-center justify-center mb-4">
