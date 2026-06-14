@@ -43,8 +43,8 @@ export function useLaterData() {
     error: false,
   })
 
-  useEffect(() => {
-    Promise.all([
+  function loadAll() {
+    return Promise.all([
       fetch(apiUrl('/api/tabs')).then(r => r.json()),
       fetch(apiUrl('/api/groups')).then(r => r.json()),
       fetch(apiUrl('/api/messages')).then(r => r.json()),
@@ -63,7 +63,20 @@ export function useLaterData() {
       .catch(() => {
         setState(s => ({ ...s, loading: false, error: true }))
       })
+  }
+
+  useEffect(() => {
+    loadAll()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Revert every session mutation: tell the server to reload the original seed,
+  // then refetch the now-pristine state.
+  async function reseed() {
+    setState(s => ({ ...s, loading: true }))
+    await fetch(apiUrl('/api/reseed'), { method: 'POST' })
+    await loadAll()
+  }
 
   function setActiveTabId(activeTabId: string) {
     setState(s => ({ ...s, activeTabId }))
@@ -235,5 +248,6 @@ export function useLaterData() {
     moveToGroup,
     reorder,
     removeMessage,
+    reseed,
   }
 }

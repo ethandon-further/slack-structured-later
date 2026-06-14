@@ -34,8 +34,16 @@ function App() {
     tabs, groups, messages, activeTabId, loading, error,
     setActiveTabId, createTab, renameTab, deleteTab,
     createGroup, renameGroup, deleteGroup, moveGroupToTab,
-    moveMessage, moveToGroup, reorder, removeMessage,
+    moveMessage, moveToGroup, reorder, removeMessage, reseed,
   } = useLaterData()
+
+  // Wipe all session changes back to the seed, after confirming — the reset is
+  // not reversible.
+  function handleReset() {
+    if (window.confirm('Reset the demo? This discards all your changes and restores the original saved messages and tabs.')) {
+      reseed()
+    }
+  }
 
   const [view, setView] = useState<'later' | 'home' | 'about'>('about')
   const [activeChannel, setActiveChannel] = useState('general')
@@ -255,10 +263,23 @@ function App() {
           </button>
         </div>
 
-        {/* About — pinned to the bottom of the rail */}
+        {/* Reset demo + About — pinned to the bottom of the rail */}
+        <button
+          onClick={handleReset}
+          className="mt-auto flex flex-col items-center gap-1 text-[#cfc3d0] hover:text-white"
+          title="Restore the demo to its original state"
+        >
+          <span className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#522653]/40">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 3V1L5 4l3 3V5a3 3 0 1 1-3 3H3.5a4.5 4.5 0 1 0 4.5-4.5z"/>
+            </svg>
+          </span>
+          <span className="text-[10px] font-bold">Reset</span>
+        </button>
+
         <button
           onClick={() => setView('about')}
-          className={`mt-auto flex flex-col items-center gap-1 ${view === 'about' ? 'text-white' : 'text-[#cfc3d0] hover:text-white'}`}
+          className={`flex flex-col items-center gap-1 ${view === 'about' ? 'text-white' : 'text-[#cfc3d0] hover:text-white'}`}
           title="About this design"
         >
           <span className={`w-9 h-9 rounded-lg flex items-center justify-center ${view === 'about' ? 'bg-white/20' : 'bg-[#522653]/40'}`}>
