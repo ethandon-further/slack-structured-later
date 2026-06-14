@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import type { Message, Tab } from '../types'
 
 type Props = {
@@ -10,11 +12,36 @@ type Props = {
 
 export default function MessageCard({ message, tabs, onMove, onRemove }: Props) {
   const [showMenu, setShowMenu] = useState(false)
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: message.id })
 
   const moveTargets = tabs.filter(t => t.id !== message.tabId)
 
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.4 : 1,
+  }
+
   return (
-    <div className="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 rounded-lg cursor-pointer group">
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="flex items-start gap-2 px-4 py-3 hover:bg-gray-50 rounded-lg group"
+    >
+      <button
+        ref={setActivatorNodeRef}
+        {...attributes}
+        {...listeners}
+        className="flex-shrink-0 self-stretch flex items-center px-0.5 -ml-1 text-[#9e9fa0] hover:text-[#1d1c1d] opacity-0 group-hover:opacity-100 cursor-grab active:cursor-grabbing touch-none"
+        title="Drag to reorder or move to another tab"
+        aria-label="Drag message"
+      >
+        <svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true">
+          <circle cx="4" cy="3" r="1.3" /><circle cx="8" cy="3" r="1.3" />
+          <circle cx="4" cy="8" r="1.3" /><circle cx="8" cy="8" r="1.3" />
+          <circle cx="4" cy="13" r="1.3" /><circle cx="8" cy="13" r="1.3" />
+        </svg>
+      </button>
       <div className="flex-shrink-0 w-9 h-9 rounded bg-[#4a154b] text-white text-xs font-bold flex items-center justify-center">
         {message.initials}
       </div>
