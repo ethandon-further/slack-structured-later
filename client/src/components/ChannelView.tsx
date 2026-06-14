@@ -4,9 +4,10 @@ import ChatMessage from './ChatMessage'
 type Props = {
   channel: string
   messages: Message[]
+  onToggleSave: (message: Message) => void
 }
 
-export default function ChannelView({ channel, messages }: Props) {
+export default function ChannelView({ channel, messages, onToggleSave }: Props) {
   return (
     <>
       <header className="px-5 py-3 border-b border-gray-200">
@@ -25,7 +26,14 @@ export default function ChannelView({ channel, messages }: Props) {
             <p className="text-[#616061] text-sm">No messages in #{channel} yet</p>
           </div>
         ) : (
-          messages.map(message => <ChatMessage key={message.id} message={message} />)
+          messages.map(message => (
+            <ChatMessage
+              key={message.id}
+              message={message}
+              saved={(message.tabId ?? null) !== null}
+              onToggleSave={onToggleSave}
+            />
+          ))
         )}
       </div>
 

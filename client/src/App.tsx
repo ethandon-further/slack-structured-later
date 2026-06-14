@@ -17,6 +17,7 @@ import {
 } from '@dnd-kit/core'
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useLaterData } from './hooks/useLaterData'
+import type { Message } from './types'
 import {
   buildTree, containerForOver, findMessageContainer, moveMessageBetween, rootIndexForOver,
   ROOT, DROP_PREFIX, TAB_PREFIX, type Tree,
@@ -51,6 +52,17 @@ function App() {
 
   const channels = [...new Set(messages.map(m => m.channel))]
   const channelMessages = messages.filter(m => m.channel === activeChannel)
+  const defaultTab = useMemo(() => tabs.find(t => t.isDefault) ?? tabs[0], [tabs])
+
+  // Toggle a channel message in/out of Later. Saving lands it in the default
+  // tab; saving again removes it — mirroring Slack's bookmark behavior.
+  function handleToggleSave(message: Message) {
+    if ((message.tabId ?? null) !== null) {
+      removeMessage(message.id)
+    } else if (defaultTab) {
+      moveMessage(message.id, defaultTab.id)
+    }
+  }
 
   const messagesById = useMemo(() => Object.fromEntries(messages.map(m => [m.id, m])), [messages])
   const activeGroups = useMemo(() => groups.filter(g => g.tabId === activeTabId), [groups, activeTabId])
@@ -314,7 +326,7 @@ function App() {
         {view === 'about' && <About />}
 
         {!loading && !error && view === 'home' && (
-          <ChannelView channel={activeChannel} messages={channelMessages} />
+          <ChannelView channel={activeChannel} messages={channelMessages} onToggleSave={handleToggleSave} />
         )}
 
         {!loading && !error && view === 'later' && activeTabId && (
