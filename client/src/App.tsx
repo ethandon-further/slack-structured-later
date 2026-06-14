@@ -1,44 +1,9 @@
-import { useEffect, useState } from 'react'
-import { apiUrl } from './lib/api'
+import { useLaterData } from './hooks/useLaterData'
 import TabBar from './components/TabBar'
 import MessageList from './components/MessageList'
 
-type Tab = { id: string; label: string; isDefault: boolean }
-type Message = {
-  id: string
-  tabId?: string | null
-  sender: string
-  initials: string
-  channel: string
-  preview: string
-  timestamp: string
-  threadCount: number
-}
-
 function App() {
-  const [tabs, setTabs] = useState<Tab[]>([])
-  const [messages, setMessages] = useState<Message[]>([])
-  const [activeTabId, setActiveTabId] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-
-  useEffect(() => {
-    Promise.all([
-      fetch(apiUrl('/api/tabs')).then(r => r.json()),
-      fetch(apiUrl('/api/messages')).then(r => r.json()),
-    ])
-      .then(([tabsData, messagesData]: [Tab[], Message[]]) => {
-        setTabs(tabsData)
-        setMessages(messagesData)
-        const defaultTab = tabsData.find(t => t.isDefault) ?? tabsData[0]
-        if (defaultTab) setActiveTabId(defaultTab.id)
-        setLoading(false)
-      })
-      .catch(() => {
-        setError(true)
-        setLoading(false)
-      })
-  }, [])
+  const { tabs, messages, activeTabId, loading, error, setActiveTabId } = useLaterData()
 
   const visibleMessages = messages.filter(m => m.tabId === activeTabId)
 
@@ -69,7 +34,6 @@ function App() {
 
       {/* Main panel */}
       <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
         <header className="px-6 py-3 border-b border-gray-200 flex items-center gap-2">
           <span className="text-lg font-bold text-[#1d1c1d]">Later</span>
         </header>

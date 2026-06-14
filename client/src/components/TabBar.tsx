@@ -1,4 +1,4 @@
-type Tab = { id: string; label: string; isDefault: boolean }
+import type { Tab } from '../types'
 
 type Props = {
   tabs: Tab[]
