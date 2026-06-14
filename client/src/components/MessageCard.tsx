@@ -1,20 +1,23 @@
 import { useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import type { Message, Tab } from '../types'
+import type { Group, Message, Tab } from '../types'
 
 type Props = {
   message: Message
   tabs: Tab[]
+  groups: Group[]
   onMove: (messageId: string, tabId: string) => void
+  onMoveToGroup: (messageId: string, groupId: string | null) => void
   onRemove: (messageId: string) => void
 }
 
-export default function MessageCard({ message, tabs, onMove, onRemove }: Props) {
+export default function MessageCard({ message, tabs, groups, onMove, onMoveToGroup, onRemove }: Props) {
   const [showMenu, setShowMenu] = useState(false)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: message.id })
 
   const moveTargets = tabs.filter(t => t.id !== message.tabId)
+  const groupTargets = groups.filter(g => g.tabId === (message.tabId ?? null) && g.id !== message.groupId)
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -78,6 +81,31 @@ export default function MessageCard({ message, tabs, onMove, onRemove }: Props) 
                         {tab.label}
                       </button>
                     ))}
+
+                    {(groupTargets.length > 0 || message.groupId) && (
+                      <>
+                        <div className="my-1 border-t border-gray-100" />
+                        <p className="px-3 py-1.5 text-xs font-semibold text-[#616061] uppercase tracking-wide">Group</p>
+                        {groupTargets.map(group => (
+                          <button
+                            key={group.id}
+                            className="w-full text-left px-3 py-1.5 text-sm text-[#1d1c1d] hover:bg-gray-100"
+                            onClick={e => { e.stopPropagation(); onMoveToGroup(message.id, group.id); setShowMenu(false) }}
+                          >
+                            Add to {group.label}
+                          </button>
+                        ))}
+                        {message.groupId && (
+                          <button
+                            className="w-full text-left px-3 py-1.5 text-sm text-[#1d1c1d] hover:bg-gray-100"
+                            onClick={e => { e.stopPropagation(); onMoveToGroup(message.id, null); setShowMenu(false) }}
+                          >
+                            Remove from group
+                          </button>
+                        )}
+                      </>
+                    )}
+
                     <div className="my-1 border-t border-gray-100" />
                     <button
                       className="w-full text-left px-3 py-1.5 text-sm text-red-600 hover:bg-gray-100"

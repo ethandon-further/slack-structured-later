@@ -5,17 +5,27 @@ import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
 import tabsRouter from './routes/tabs.js'
 import messagesRouter from './routes/messages.js'
+import groupsRouter from './routes/groups.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const data = JSON.parse(readFileSync(join(__dirname, '../../data/seed.json'), 'utf8'))
+data.groups = data.groups ?? []
 
-// Assign an initial per-tab display order based on seed array order, so
-// ordering survives reorder operations and reloads (until the demo restarts).
+// Assign an initial display order, scoped to each item's container — the tab
+// root, or a group. Top-level messages and groups share the root scale so they
+// interleave. Explicit `order` values from the seed are respected; only items
+// missing one are appended in seed array order. Survives reorders until restart.
 const orderCounters = {}
+const nextOrder = key => {
+  orderCounters[key] = orderCounters[key] ?? 0
+  return orderCounters[key]++
+}
 for (const message of data.messages) {
-  const key = message.tabId ?? 'null'
-  orderCounters[key] = (orderCounters[key] ?? 0)
-  message.order = orderCounters[key]++
+  const container = `${message.tabId ?? 'null'}:${message.groupId ?? 'root'}`
+  if (message.order === undefined) message.order = nextOrder(container)
+}
+for (const group of data.groups) {
+  if (group.order === undefined) group.order = nextOrder(`${group.tabId}:root`)
 }
 
 const app = express()
@@ -26,6 +36,7 @@ app.use(cors({ origin: CLIENT_URL }))
 app.use(express.json())
 
 app.use('/api/tabs', tabsRouter(data))
+app.use('/api/groups', groupsRouter(data))
 app.use('/api/messages', messagesRouter(data))
 
 app.listen(PORT, () => {
