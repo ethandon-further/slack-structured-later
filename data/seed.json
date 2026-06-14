@@ -1,0 +1,59 @@
+{
+  "tabs": [
+    { "id": "later", "label": "Later", "isDefault": true },
+    { "id": "bug-fixes", "label": "Bug Fixes", "isDefault": false },
+    { "id": "hiring", "label": "Hiring", "isDefault": false }
+  ],
+  "messages": [
+    {
+      "id": "msg_1",
+      "tabId": "bug-fixes",
+      "sender": "Sarah Chen",
+      "initials": "SC",
+      "channel": "engineering",
+      "preview": "Can you take a look at the auth bug before Friday?",
+      "timestamp": "Today at 10:23 AM",
+      "threadCount": 3
+    },
+    {
+      "id": "msg_2",
+      "tabId": "later",
+      "sender": "Marcus Webb",
+      "initials": "MW",
+      "channel": "general",
+      "preview": "Reminder: all-hands is moved to Thursday at 2pm.",
+      "timestamp": "Yesterday at 4:15 PM",
+      "threadCount": 0
+    },
+    {
+      "id": "msg_3",
+      "tabId": "hiring",
+      "sender": "Priya Nair",
+      "initials": "PN",
+      "channel": "recruiting",
+      "preview": "We have two strong candidates for the senior eng role — can you review their take-homes?",
+      "timestamp": "Mon at 9:40 AM",
+      "threadCount": 1
+    },
+    {
+      "id": "msg_4",
+      "tabId": "later",
+      "sender": "Jordan Lee",
+      "initials": "JL",
+      "channel": "product",
+      "preview": "Shared the updated spec for the Q3 roadmap — let me know your thoughts.",
+      "timestamp": "Mon at 11:02 AM",
+      "threadCount": 5
+    },
+    {
+      "id": "msg_5",
+      "tabId": "bug-fixes",
+      "sender": "Tomas Rivera",
+      "initials": "TR",
+      "channel": "alerts",
+      "preview": "Seeing elevated 500s on the payments endpoint — might be related to the deploy.",
+      "timestamp": "Today at 8:55 AM",
+      "threadCount": 7
+    }
+  ]
+}
