@@ -1,25 +1,50 @@
 import { useEffect, useState } from 'react'
 
+type Tab = { id: string; label: string; isDefault: boolean }
+type Message = {
+  id: string
+  tabId?: string | null
+  sender: string
+  initials: string
+  channel: string
+  preview: string
+  timestamp: string
+  threadCount: number
+}
+
 function App() {
-  const [serverStatus, setServerStatus] = useState<'loading' | 'connected' | 'error'>('loading')
+  const [tabs, setTabs] = useState<Tab[]>([])
+  const [messages, setMessages] = useState<Message[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
-    fetch('/api/tabs')
-      .then(r => r.json())
-      .then(() => setServerStatus('connected'))
-      .catch(() => setServerStatus('error'))
+    Promise.all([
+      fetch('/api/tabs').then(r => r.json()),
+      fetch('/api/messages').then(r => r.json()),
+    ])
+      .then(([tabsData, messagesData]) => {
+        setTabs(tabsData)
+        setMessages(messagesData)
+        setLoading(false)
+      })
+      .catch(() => {
+        setError(true)
+        setLoading(false)
+      })
   }, [])
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
         <h1 className="text-3xl font-bold text-gray-900">Structured Later</h1>
-        <p className="mt-2 text-gray-500">
-          Server:{' '}
-          <span className={serverStatus === 'connected' ? 'text-green-600' : serverStatus === 'error' ? 'text-red-600' : 'text-gray-400'}>
-            {serverStatus}
-          </span>
-        </p>
+        {loading && <p className="mt-2 text-gray-400">Loading…</p>}
+        {error && <p className="mt-2 text-red-600">Could not connect to server</p>}
+        {!loading && !error && (
+          <p className="mt-2 text-green-600">
+            {tabs.length} tabs · {messages.length} messages
+          </p>
+        )}
       </div>
     </div>
   )
