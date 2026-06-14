@@ -77,13 +77,6 @@ export default function About() {
             has those), no assignees, no nested folders, and no AI that sorts your messages for
             you.
           </p>
-          <p>
-            That last one was tempting, but a wrong guess costs more attention than it saves, and
-            it quietly erodes the sense that the list is yours. I left out a search box inside
-            Later too &mdash; if you have to search your own saved messages, the organizing has
-            already failed. The bet running through all of it: a little structure beats a little
-            magic.
-          </p>
         </Section>
 
         <Section title="How I used AI">
