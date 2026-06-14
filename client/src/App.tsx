@@ -182,7 +182,7 @@ function App() {
             </header>
             <TabBar tabs={tabs} activeId={activeTabId} onSelect={setActiveTabId} onCreateTab={createTab} onRenameTab={renameTab} onDeleteTab={deleteTab} />
             <div className="flex-1 overflow-y-auto px-2 py-2">
-              <MessageList messages={visibleMessages} tabs={tabs} onMove={moveMessage} onRemove={removeMessage} />
+              <MessageList messages={visibleMessages} tabs={tabs} activeTab={tabs.find(t => t.id === activeTabId)} onMove={moveMessage} onRemove={removeMessage} />
             </div>
             <DragOverlay>
               {draggingMessage ? <MessageCardPreview message={draggingMessage} /> : null}
