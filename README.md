@@ -14,7 +14,8 @@ The reasoning behind the design is written up in the in-app **About** page.
 
 - **Contextual tabs** — organize saved messages into multiple parallel categories
 - **A default "In Progress" tab** that behaves exactly like Slack's Later does today
-- **Drag and drop** — move a message onto a tab, reorder within a tab, or cluster messages into collapsible groups
+- **Custom groups** — within a tab, create, rename, and delete collapsible groups that gather messages about the same problem, so related items stay together and your attention stays focused
+- **Drag and drop** — move a message onto a tab, reorder it within a tab, or drag it in and out of groups
 - **Tab management** — create, rename, and delete tabs (deleting a tab returns its messages to the default)
 - **Reset** — restore the demo to its original seed state at any time
 
@@ -124,10 +125,10 @@ Base URL: `/api` (proxied to `http://localhost:3001` in development).
 | POST   | `/api/tabs`             | Create a tab                                     |
 | PATCH  | `/api/tabs/:id`         | Rename a tab                                     |
 | DELETE | `/api/tabs/:id`         | Delete a tab (reassigns its messages to default) |
-| GET    | `/api/groups`           | List groups                                      |
+| GET    | `/api/groups`           | List groups (supports `?tabId=` filter)          |
 | POST   | `/api/groups`           | Create a group                                   |
-| PATCH  | `/api/groups/:id`       | Rename or move a group                           |
-| DELETE | `/api/groups/:id`       | Delete a group                                   |
+| PATCH  | `/api/groups/:id`       | Rename a group or move it to another tab         |
+| DELETE | `/api/groups/:id`       | Delete a group (ungroups its messages into the tab) |
 | GET    | `/api/messages`         | List messages (supports `?tabId=` filter)        |
 | PATCH  | `/api/messages/reorder` | Persist message/group ordering                   |
 | PATCH  | `/api/messages/:id`     | Move a message to a different tab or group       |
@@ -145,8 +146,10 @@ message's `tabId` encodes its save status:
 - **`"in-progress"`** — saved, but not yet organized into a custom tab
 - **`"bug-fixes"`, etc.** — saved and filed into a user-defined tab
 
-A message belongs to exactly one tab at a time. Groups (optional, collapsible clusters)
-live inside a tab and hold a subset of its messages.
+A message belongs to exactly one tab at a time. Groups are optional, user-created clusters
+inside a tab — you create, rename, and delete them yourself; they are never generated
+automatically. Beyond reducing clutter, they let you keep messages about the same problem
+together so related items stay in view.
 
 ---
 
