@@ -1,253 +1,173 @@
-# Structured Later for Slack Messages
+# Structured Later
 
-A lightweight redesign of Slack’s “Later” feature that introduces contextual organization through user-defined tabs. This project explores how saved messages can better reflect users’ mental models without turning Slack into a full task management system.
+A demo redesign of Slack's **Later** feature. Slack's current Later dumps every saved
+message into one flat queue; Structured Later adds lightweight, user-defined **tabs** so
+saved messages can be organized into the parallel contexts people already think in —
+"Bug Fixes", "Hiring", "Client Work" — without turning Slack into a task manager.
 
----
-
-## Overview
-
-Slack’s current “Later” feature provides a single flat queue for saved messages. While useful for lightweight bookmarking, it does not scale well as users accumulate saved items across multiple projects, tasks, and contexts.
-
-This redesign introduces **Contextual Tabs**, allowing users to organize saved messages into multiple parallel categories (e.g. “Bug Fixes”, “Hiring”, “Reading”, “Client Follow-ups”) while preserving Slack’s simplicity and speed.
-
-The goal is not to build a task manager, but to improve how users retrieve and manage saved messages at scale.
+This demo is built as a working prototype rather than a production app.
+The reasoning behind the design is written up in the in-app **About** page.
 
 ---
 
-## Problem
+## Features
 
-Users frequently save Slack messages for later action, but the current experience has limitations:
-
-- All saved messages live in a single undifferentiated list
-- Users must manually scan and mentally categorize messages
-- There is no native support for grouping by context (project, urgency, topic)
-- Retrieval becomes inefficient as saved message volume increases
-- Users often maintain external tracking systems (notes, to-do apps)
-
-### Core Insight
-
-Users do not think of saved messages as one linear queue. Instead, they organize them into **parallel contexts**, such as:
-
-- Projects
-- Action items
-- References
-- Waiting on responses
-- Ideas
-
-Slack does not currently support this mental model.
+- **Contextual tabs** — organize saved messages into multiple parallel categories
+- **A default "In Progress" tab** that behaves exactly like Slack's Later does today
+- **Drag and drop** — move a message onto a tab, reorder within a tab, or cluster messages into collapsible groups
+- **Tab management** — create, rename, and delete tabs (deleting a tab returns its messages to the default)
+- **Reset** — restore the demo to its original seed state at any time
 
 ---
 
-## Goals
+## Tech stack
 
-### Primary Goals
+| Layer    | Choice                                      |
+| -------- | ------------------------------------------- |
+| Frontend | React + Vite + TypeScript + Tailwind CSS    |
+| Backend  | Node.js + Express                           |
+| Data     | JSON file loaded into memory on startup     |
+| Drag/drop| [@dnd-kit](https://dndkit.com/)             |
 
-- Introduce lightweight contextual organization for saved messages
-- Improve retrieval speed and clarity of saved items
-- Preserve Slack’s simplicity and low cognitive load
+The repo is an npm-workspaces monorepo:
 
-### Secondary Goals
-
-- Enable fast reorganization of saved messages
-- Support lightweight grouping within contexts
-- Maintain Slack’s “save and forget” frictionless behavior
-
----
-
-## Non-Goals
-
-This project explicitly avoids turning Slack into a full task management system.
-
-- No deadlines or due dates
-- No task assignment or ownership tracking
-- No dependency graphs
-- No complex nested folder systems
-- No AI-driven automation or classification
+```
+.
+├── client/   # React + Vite frontend
+├── server/   # Express API
+└── data/     # seed.json — the demo's initial state
+```
 
 ---
 
-## Proposed Solution
+## Prerequisites
 
-### Contextual Tabs for “Later”
+- **Node.js 18.11+** (the server's dev script uses `node --watch`)
+- **npm 7+** (required for workspaces)
 
-The redesigned “Later” feature introduces **user-defined tabs (contexts)** that allow saved messages to be organized into multiple parallel streams.
-
-Each tab represents a user-defined category such as:
-- “Bug Fixes”
-- “Hiring”
-- “Client Work”
-- “Reading List”
-- “Ideas”
-
-A default **”In Progress”** tab holds all saved messages that haven't been organized into a custom tab yet — matching Slack's existing “In Progress” view.
+Check your versions with `node -v` and `npm -v`.
 
 ---
 
-## User Experience
+## Getting started
 
-### Saving a Message
+```bash
+# 1. Clone the repo
+git clone https://github.com/ethandon-further/slack-structured-later.git
+cd slack-structured-later
 
-**Current Flow:**
-- Click “Save for Later”
-- Message is added to a single global list
+# 2. Install all dependencies (installs both workspaces)
+npm install
 
-**New Flow:**
-- Click “Save”
-- Message is saved into:
-  - The default “In Progress” tab, or
-  - The last-used tab, or
-  - A selected tab via quick picker
+# 3. Start the client and server together
+npm run dev
+```
 
----
+`npm run dev` runs both processes concurrently:
 
-### Creating Tabs
+- **Client** → http://localhost:5173
+- **Server** → http://localhost:3001
 
-Users can:
-- Create a new tab (context)
-- Rename or delete tabs
-- Reorder tabs in the interface
+Open http://localhost:5173 and you're in. No database, no accounts, no extra config.
 
-Tabs are lightweight and user-specific.
+> **Note:** state lives in memory and resets when the server restarts — this is intentional
+> demo behavior. Use the in-app **Reset** button to revert to the seed without restarting.
 
 ---
 
-### Viewing Saved Messages
+## Environment variables
 
-Each tab contains a flat list of saved messages:
+Local development needs **no configuration** — Vite proxies `/api` to the server, and the
+server defaults to sensible local values. The variables exist for deployment:
 
-- Message preview
-- Sender and channel metadata
-- Timestamp
-- Thread reference (if applicable)
+| Variable       | Used by | Purpose                                          | Local default              |
+| -------------- | ------- | ------------------------------------------------ | -------------------------- |
+| `VITE_API_URL` | client  | Base URL of the API (unset locally; the proxy handles routing) | _(unset)_  |
+| `PORT`         | server  | Port the API listens on                          | `3001`                     |
+| `CLIENT_URL`   | server  | Allowed CORS origin                              | `http://localhost:5173`    |
 
-No hierarchical folder structure is introduced.
+Example files are provided — copy them if you need to override defaults:
 
----
-
-### Moving Messages Between Tabs
-
-Users can reorganize messages via:
-
-- Dragging a message onto a tab header (quick move)
-- “Move to tab” action in message menu
-
-This enables fast, low-friction reclassification.
+```bash
+cp client/.env.local.example client/.env.local
+cp server/.env.example server/.env
+```
 
 ---
 
-### Optional Grouping (Within Tabs)
+## Available scripts
 
-Within a tab, messages may be optionally grouped into **collapsible clusters** based on shared context signals such as:
+Run from the repo root:
 
-- Same channel
-- Same thread origin
-- Keyword similarity
+| Command           | Description                                  |
+| ----------------- | -------------------------------------------- |
+| `npm run dev`     | Run client and server concurrently           |
 
-These groupings are:
-- Automatically generated
-- Non-editable by default
-- Intended only to reduce visual clutter at scale
+Per workspace (`-w client` / `-w server`):
 
----
-
-## UI Structure
-
-### Layout
-
-- **Left Sidebar:** Context Tabs
-- **Main Panel:** Saved messages for selected tab
-- **Top Bar:** Tab name, create tab button, search
+| Command                     | Description                          |
+| --------------------------- | ------------------------------------ |
+| `npm run dev -w client`     | Vite dev server only                 |
+| `npm run build -w client`   | Type-check and build the frontend    |
+| `npm run preview -w client` | Preview the production build         |
+| `npm run dev -w server`     | Express API only (with `--watch`)    |
 
 ---
 
-### Tabs (Contexts)
+## API reference
 
-Tabs function as:
-- Primary navigation within “Later”
-- Organizational buckets for saved messages
+Base URL: `/api` (proxied to `http://localhost:3001` in development).
 
-Interaction:
-- Click to switch context
-- Drag message onto tab to move it
-
----
-
-### Message Cards
-
-Each saved message displays:
-
-- Sender
-- Channel name
-- Message preview
-- Timestamp
-
-Actions:
-- Open in thread
-- Move to tab
-- Remove from Later
+| Method | Endpoint                | Description                                      |
+| ------ | ----------------------- | ------------------------------------------------ |
+| GET    | `/api/tabs`             | List all tabs                                    |
+| POST   | `/api/tabs`             | Create a tab                                     |
+| PATCH  | `/api/tabs/:id`         | Rename a tab                                     |
+| DELETE | `/api/tabs/:id`         | Delete a tab (reassigns its messages to default) |
+| GET    | `/api/groups`           | List groups                                      |
+| POST   | `/api/groups`           | Create a group                                   |
+| PATCH  | `/api/groups/:id`       | Rename or move a group                           |
+| DELETE | `/api/groups/:id`       | Delete a group                                   |
+| GET    | `/api/messages`         | List messages (supports `?tabId=` filter)        |
+| PATCH  | `/api/messages/reorder` | Persist message/group ordering                   |
+| PATCH  | `/api/messages/:id`     | Move a message to a different tab or group       |
+| DELETE | `/api/messages/:id`     | Remove a message from Later                       |
+| POST   | `/api/reseed`           | Reset all state to the original seed             |
 
 ---
 
-## Design Principles
+## Data model
 
-### 1. Preserve Slack Simplicity
-The feature must remain lightweight and not introduce workflow complexity.
+All state is loaded from [`data/seed.json`](data/seed.json) into memory on startup. A
+message's `tabId` encodes its save status:
 
-### 2. Match User Mental Models
-Users already categorize saved messages mentally. This system externalizes that structure.
+- **`null` / omitted** — unsaved; exists in history but not in Later
+- **`"in-progress"`** — saved, but not yet organized into a custom tab
+- **`"bug-fixes"`, etc.** — saved and filed into a user-defined tab
 
-### 3. Optimize for Speed
-All core actions should be achievable with minimal interaction:
-- 1 click to save
-- 1 click to switch tabs
-- 1 drag to reorganize
-
-### 4. Avoid Over-Engineering
-This is not a task management system. It intentionally excludes:
-- scheduling
-- assignments
-- automation rules
-- complex hierarchy
+A message belongs to exactly one tab at a time. Groups (optional, collapsible clusters)
+live inside a tab and hold a subset of its messages.
 
 ---
 
-## Expected Benefits
+## Deployment
 
-### Improved Retrieval
-Users can quickly locate saved messages by context rather than scanning a flat list.
+- **Frontend** — Vercel, auto-deploys on push to `main`. Set `VITE_API_URL` to the backend URL.
+- **Backend** — Render (free tier Express server). Set `CLIENT_URL` to the Vercel URL for CORS.
 
-### Reduced Cognitive Load
-Instead of maintaining mental categories externally, users can offload organization into Slack.
-
-### Better Alignment With Real Usage
-Reflects how users naturally think about saved messages (by project or intent).
-
-### Increased Feature Adoption
-More structured organization makes “Later” more useful at scale.
+Render's free tier spins down after inactivity, so the first request after an idle period
+can take ~30s while it wakes up.
 
 ---
 
-## Edge Cases
+## Notes & limitations
 
-- Messages belong to only one tab at a time to avoid duplication complexity
-- Deleting a tab moves messages back to default “In Progress”
-- Search operates across all tabs
-- Tabs are user-level only (not shared across workspace members)
+This is a single-user demo, and a few things are intentionally out of scope:
 
----
+- **No persistence** — state resets on server restart (in-memory JSON, no database)
+- **No authentication** — single-user, no login
+- **No messaging** — messages are seed data; you can't post new ones
+- **No mobile layout** — desktop only
 
-## Future Enhancements (Out of Scope)
-
-- Shared contexts for teams
-- Smart tagging or AI-assisted grouping
-- Reminder integration for stale saved messages
-- Keyboard-first navigation for power users
-- Mobile swipe-based tab switching
-
----
-
-## Summary
-
-This project redesigns Slack’s “Later” feature into a **context-aware organization system** using lightweight tabs. The goal is to improve usability and retrieval without introducing the complexity of full task management tools.
-
-It aligns saved message organization with real user behavior while preserving Slack’s core principles of speed and simplicity.
+See the in-app **About** page for the product reasoning, the alternatives considered, and
+what was deliberately left out.
