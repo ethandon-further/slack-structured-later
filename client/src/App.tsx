@@ -289,6 +289,14 @@ function App() {
           </span>
           <span className="text-[10px] font-bold">About</span>
         </button>
+
+        {/* User avatar — generic placeholder for the signed-in user */}
+        <div
+          className="w-8 h-8 rounded-md bg-[#cfc3d0] flex items-center justify-center text-xs font-bold text-[#3f0e40]"
+          title="User"
+        >
+          U
+        </div>
       </nav>
 
       {/* Channel sidebar — only shown on the Home/chat surface, like Slack */}
@@ -319,14 +327,6 @@ function App() {
             )
           })}
         </nav>
-        <div className="px-4 py-3 border-t border-[#522653]">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded bg-[#cfc3d0] flex items-center justify-center text-xs font-bold text-[#3f0e40]">
-              ED
-            </div>
-            <span className="text-white text-sm font-medium">Ethan Don</span>
-          </div>
-        </div>
       </aside>
       )}
 
